@@ -1592,6 +1592,18 @@ body.editing .about__photo .frame{ position:relative; }
     dragState.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   }, true);
 
+  /* 双击某块 = 归位 */
+  document.addEventListener('dblclick', function (e) {
+    if (!editing || !dragging) return;
+    var el = e.target.closest && e.target.closest('[data-key]');
+    if (!el) return;
+    e.preventDefault();
+    delete state.offsets[el.getAttribute('data-key')];
+    el.style.transform = '';
+    saveNow();
+    toast('已归位');
+  }, true);
+
   document.addEventListener('pointerup', function (e) {
     if (!dragState) return;
     var dx = dragState.base[0] + (e.clientX - dragState.x);
