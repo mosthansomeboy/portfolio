@@ -725,7 +725,7 @@ body.editing .about__photo .frame{ position:relative; }
     </h1>
 
     <p class="hero__sub"><span data-key="hero.sub">网络空间安全 / AI 智能体 / 产品设计</span></p>
-    <p class="hero__desc" data-key="hero.desc">把模糊需求拆成可判断的环节，再决定哪一段交给模型。六个项目全部开源，一个已经上线。</p>
+    <p class="hero__desc" data-key="hero.desc">把模糊需求拆成可判断的环节，再决定哪一段交给模型。九个作品全部开源，一个已经上线。</p>
 
     <div class="hero__actions">
       <a class="btn-primary" href="#works">看作品
@@ -735,7 +735,7 @@ body.editing .about__photo .frame{ position:relative; }
     </div>
 
     <div class="hero__stats">
-      <div class="stat"><span class="stat__n" data-key="stat.proj">06</span><span class="stat__l">独立项目</span></div>
+      <div class="stat"><span class="stat__n" data-key="stat.proj">09</span><span class="stat__l">独立项目</span></div>
       <div class="stat"><span class="stat__n" data-key="stat.live">01</span><span class="stat__l">已上线</span></div>
       <div class="stat"><span class="stat__n" data-key="stat.year">2028</span><span class="stat__l">届本科</span></div>
     </div>
@@ -758,11 +758,11 @@ body.editing .about__photo .frame{ position:relative; }
     <div data-reveal>
       <span class="kicker">About / 关于我</span>
       <h2 class="sec-title" style="margin-top:.6rem">先把问题拆清楚<br /><em>再决定哪一段交给模型</em></h2>
-      <p class="about__lead" data-key="about.lead">网络空间安全在读，独立做完 6 个项目并<strong>全部开源</strong>，其中 1 个已经上线。做智能体时，我习惯先把模糊需求拆成可判断的环节，再判断每一段该查表、该检索、还是该交给模型。</p>
+      <p class="about__lead" data-key="about.lead">网络空间安全在读，独立做完 9 个作品并<strong>全部开源</strong>，其中 1 个已经上线。做智能体时，我习惯先把模糊需求拆成可判断的环节，再判断每一段该查表、该检索、还是该交给模型。</p>
       <p class="about__p" data-key="about.p">改完不靠感觉判断效果：先建评测集，再回归。做产品时也是同一套逻辑——字段、状态、边界先写清楚，代码只是把想清楚的东西落下来。</p>
 
       <div class="about__grid">
-        <div class="about__cell"><span class="n">06</span><span class="l">开源项目</span></div>
+        <div class="about__cell"><span class="n">09</span><span class="l">开源项目</span></div>
         <div class="about__cell"><span class="n">04</span><span class="l">技术方向</span></div>
         <div class="about__cell"><span class="n">20%</span><span class="l">专业排名</span></div>
       </div>
@@ -790,9 +790,9 @@ body.editing .about__photo .frame{ position:relative; }
     <div>
       <span class="kicker">Selected Works</span>
       <h2 class="sec-title">精选作品<em>.</em></h2>
-      <p class="sec-sub">六个项目的取舍、踩坑和结果，点开任意一个看细节。</p>
+      <p class="sec-sub">九个作品的取舍、踩坑和结果，点开任意一个看细节。</p>
     </div>
-    <span class="sec-note" id="workCount">共 6 件 / 全部开源</span>
+    <span class="sec-note" id="workCount">共 9 件 / 全部开源</span>
   </div>
 
   <div class="works-grid" id="worksGrid">
@@ -884,6 +884,51 @@ body.editing .about__photo .frame{ position:relative; }
         <p class="work__meta" data-key="work6.meta">Python + pandas / matplotlib · 数据安全</p>
         <p class="work__desc" data-key="work6.desc">三类攻击逐档加码测水印检出率，阈值 T=0.75，插入稀释是唯一跌破阈值的攻击。</p>
         <div class="tags"><span>数据安全</span><span>水印</span><span>实验</span></div>
+      </div>
+    </article>
+
+    <article class="work" data-reveal data-work="6" data-title="Transformer 机器翻译 · 三组对照实验" data-meta="PyTorch · 课程框架复现 + 消融对照" data-desc="在课程给的实验框架上跑通 Transformer 中英翻译，再拿三组配置做对照：基线、去掉位置编码、把 d_model 缩到 128。同一套预处理与解码配置下只动一个变量，比验证集 BLEU 与收敛速度——30 epoch 时位置编码仍值约 2 个 BLEU，而参数量减半的模型曲线整体低约 8 个点，收敛明显更慢。结论写进报告，不只看终值。" data-tags="NLP,Transformer,消融实验">
+      <div class="work__media">
+        <span class="work__badge"><i></i>课程实验</span>
+        <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        <img class="is-chart" src="./assets/cover-nmt.webp" alt="不同设置下验证集 BLEU 对比" loading="lazy" data-img="work.nmt" />
+      </div>
+      <div class="work__body">
+        <span class="work__idx">07 / 2026</span>
+        <h3 class="work__title" data-key="work7.title">Transformer 机器翻译 · 三组对照实验</h3>
+        <p class="work__meta" data-key="work7.meta">PyTorch · 课程框架复现 + 消融对照</p>
+        <p class="work__desc" data-key="work7.desc">基线、去掉位置编码、d_model 缩到 128 三组同一配置对照；位置编码值 2 个 BLEU，缩小模型收敛更慢。</p>
+        <div class="tags"><span>NLP</span><span>Transformer</span><span>消融实验</span></div>
+      </div>
+    </article>
+
+    <article class="work" data-reveal data-work="7" data-title="数据脱敏 · 隐私与效用权衡实验" data-meta="Python + pandas · k-匿名 / l-多样性 / t-接近性" data-desc="在公开数据集上做泛化匿名：先搜 k 的可行区间，把信息损失与重标识风险画成一条权衡曲线；再叠 l-多样性与 t-接近性约束；最后用同质组攻击、背景知识攻击量化残余风险。k 从 2 提到 10，同质组攻击成功率 9.4% 降到 2.1%，代价是信息损失 4.1% 升到 8.0%——这组数就是选参数时的依据。" data-tags="数据安全,隐私保护,k-匿名">
+      <div class="work__media">
+        <span class="work__badge"><i></i>课程实验</span>
+        <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        <img class="is-chart" src="./assets/cover-anon.webp" alt="隐私-效用权衡曲线" loading="lazy" data-img="work.anon" />
+      </div>
+      <div class="work__body">
+        <span class="work__idx">08 / 2026</span>
+        <h3 class="work__title" data-key="work8.title">数据脱敏 · 隐私与效用权衡实验</h3>
+        <p class="work__meta" data-key="work8.meta">Python + pandas · k-匿名 / l-多样性 / t-接近性</p>
+        <p class="work__desc" data-key="work8.desc">k 从 2 到 10：攻击成功率 9.4% 降到 2.1%，信息损失 4.1% 升到 8.0%，用这条曲线定参数。</p>
+        <div class="tags"><span>数据安全</span><span>隐私保护</span><span>k-匿名</span></div>
+      </div>
+    </article>
+
+    <article class="work" data-reveal data-work="8" data-title="Pikachu 靶场 · 45 项 Web 漏洞实践" data-meta="Pikachu + PHPStudy + Yakit · 本地离线环境" data-desc="16 组漏洞、45 项实验：爆破、XSS 10 项、SQL 注入 10 项、CSRF、RCE、文件包含、上传下载、越权、反序列化、XXE、SSRF。每项按「发现入口 → 确认参数 → 控制变量 → 验证影响 → 提出修复」五步走，用 Yakit 抓包固定其余变量再对比验证；修复建议落到参数化查询、输出编码、白名单与路径规范化。报告 216 张截图、8 份日志。" data-tags="Web安全,靶场,渗透测试">
+      <div class="work__media is-shot">
+        <span class="work__badge"><i></i>实践项目</span>
+        <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        <img src="./assets/cover-walab.webp" alt="Pikachu 靶场 XSS 实验" loading="lazy" data-img="work.walab" />
+      </div>
+      <div class="work__body">
+        <span class="work__idx">09 / 2026</span>
+        <h3 class="work__title" data-key="work9.title">Pikachu 靶场 · 45 项 Web 漏洞实践</h3>
+        <p class="work__meta" data-key="work9.meta">Pikachu + PHPStudy + Yakit · 本地离线环境</p>
+        <p class="work__desc" data-key="work9.desc">16 组、45 项漏洞实验，每项按五步流程记录，含 216 张截图与 8 份日志。</p>
+        <div class="tags"><span>Web安全</span><span>靶场</span><span>渗透测试</span></div>
       </div>
     </article>
 
@@ -1482,7 +1527,7 @@ body.editing .about__photo .frame{ position:relative; }
   var fileInput = $('#fileInput');
 
   function updateCounts() {
-    var total = 6 + state.extra.length;
+    var total = 9 + state.extra.length;
     var t = $('#workCount');
     if (t) t.textContent = '共 ' + total + ' 件 / 全部开源';
     var c = $('#cntTotal'); if (c) c.textContent = String(total);
