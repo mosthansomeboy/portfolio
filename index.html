@@ -579,6 +579,10 @@ body.editing [data-key]{ outline:1px dashed rgba(255,90,31,.55); outline-offset:
 body.editing [data-key]:focus{ outline:2px solid #ff5a1f; background:rgba(255,90,31,.07); }
 body.editing [data-img]{ cursor:pointer; }
 .row-btns{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.7rem 0 .2rem; }
+body.dragging [data-key]{ cursor:grab; user-select:none; }
+body.dragging [data-key]:active{ cursor:grabbing; }
+body.dragging [data-key]{ outline-color:rgba(90,150,255,.75); }
+body.dragging [data-key]:hover{ outline:2px solid rgba(90,150,255,.85); }
 body.editing .work__media::before,
 body.editing .fcard__media::before,
 body.editing .about__photo .frame::before{
@@ -1242,6 +1246,7 @@ body.editing .about__photo .frame{ position:relative; }
 <!-- 编辑模式浮条 -->
 <div class="edit-bar" id="editBar">
   <span>编辑中：<b>点文字改字</b> · 点图片换图</span>
+      <button type="button" id="dragToggle">拖动布局</button>
   <button type="button" id="editDone">完成</button>
 </div>
 
@@ -1327,12 +1332,12 @@ body.editing .about__photo .frame{ position:relative; }
     });
   }
 
-  var state = { theme: 'red', accent: '', scale: 100, texts: {}, images: {}, extra: [] };
+  var state = { theme: 'red', accent: '', scale: 100, texts: {}, images: {}, extra: [], offsets: {} };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
-      ['theme', 'accent', 'scale', 'texts', 'images', 'extra'].forEach(function (k) {
+      ['theme', 'accent', 'scale', 'texts', 'images', 'extra', 'offsets'].forEach(function (k) {
         if (parsed[k] !== undefined && parsed[k] !== null) state[k] = parsed[k];
       });
     }
@@ -1345,7 +1350,7 @@ body.editing .about__photo .frame{ position:relative; }
       state.savedAt = new Date().toISOString();
       var slim = {
         theme: state.theme, accent: state.accent, scale: state.scale, savedAt: state.savedAt,
-        texts: state.texts, images: {},
+        texts: state.texts, images: {}, offsets: state.offsets,
         extra: state.extra.map(function (it) {
           return { title: it.title, meta: it.meta, desc: it.desc, tags: it.tags, img: '' };
         })
@@ -1413,6 +1418,15 @@ body.editing .about__photo .frame{ position:relative; }
     $$('[data-img]').forEach(function (img) {
       var v = state.images[img.getAttribute('data-img')];
       if (v) img.src = v;
+    });
+    applyOffsets();
+  }
+
+  function applyOffsets() {
+    $$('[data-key]').forEach(function (el) {
+      var v = state.offsets[el.getAttribute('data-key')];
+      if (v && v.length === 2) el.style.transform = 'translate(' + v[0] + 'px,' + v[1] + 'px)';
+      else el.style.transform = '';
     });
   }
 
@@ -1523,6 +1537,7 @@ body.editing .about__photo .frame{ position:relative; }
   var editToggle = $('#editToggle');
   function setEditing(on) {
     editing = on;
+    if (!on && dragging) setDragging(false);
     document.body.classList.toggle('editing', on);
     $$('[data-key]').forEach(function (el) {
       if (on) { el.setAttribute('contenteditable', 'true'); el.spellcheck = false; }
@@ -1538,6 +1553,55 @@ body.editing .about__photo .frame{ position:relative; }
     editToggle.addEventListener('click', function () { setEditing(!editing); });
   }
   $('#editDone').addEventListener('click', function () { setEditing(false); saveNow(); });
+
+  /* 拖动布局：开的时候不进入文字编辑，按住色块就能挪 */
+  var dragging = false;
+  var dragToggle = $('#dragToggle');
+  function setDragging(on) {
+    dragging = on;
+    document.body.classList.toggle('dragging', on);
+    $$('[data-key]').forEach(function (el) {
+      if (on) el.removeAttribute('contenteditable');
+      else if (editing) { el.setAttribute('contenteditable', 'true'); el.spellcheck = false; }
+    });
+    if (dragToggle) dragToggle.classList.toggle('is-on', on);
+    if (on) toast('拖动布局已开：按住文字块拖，位置会一起保存');
+  }
+  if (dragToggle) {
+    dragToggle.addEventListener('click', function () { setDragging(!dragging); });
+  }
+
+  var dragState = null;
+  document.addEventListener('pointerdown', function (e) {
+    if (!editing || !dragging) return;
+    var el = e.target.closest && e.target.closest('[data-key]');
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var key = el.getAttribute('data-key');
+    var cur = state.offsets[key] || [0, 0];
+    dragState = { el: el, key: key, x: e.clientX, y: e.clientY, base: [cur[0], cur[1]] };
+    el.style.cursor = 'grabbing';
+    try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch (err) {}
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!dragState) return;
+    var dx = dragState.base[0] + (e.clientX - dragState.x);
+    var dy = dragState.base[1] + (e.clientY - dragState.y);
+    dragState.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }, true);
+
+  document.addEventListener('pointerup', function (e) {
+    if (!dragState) return;
+    var dx = dragState.base[0] + (e.clientX - dragState.x);
+    var dy = dragState.base[1] + (e.clientY - dragState.y);
+    state.offsets[dragState.key] = [Math.round(dx), Math.round(dy)];
+    dragState.el.style.cursor = '';
+    dragState = null;
+    saveNow();
+    toast('位置已保存');
+  }, true);
 
   document.addEventListener('input', function (e) {
     var el = e.target.closest && e.target.closest('[data-key]');
