@@ -1332,12 +1332,12 @@ body.editing .about__photo .frame{ position:relative; }
     });
   }
 
-  var state = { theme: 'red', accent: '', scale: 100, texts: {}, images: {}, extra: [], offsets: {} };
+  var state = { theme: 'red', accent: '', scale: 100, texts: {}, images: {}, extra: [], offsets: {}, imgBuild: 0 };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
-      ['theme', 'accent', 'scale', 'texts', 'images', 'extra', 'offsets'].forEach(function (k) {
+      ['theme', 'accent', 'scale', 'texts', 'images', 'extra', 'offsets', 'imgBuild'].forEach(function (k) {
         if (parsed[k] !== undefined && parsed[k] !== null) state[k] = parsed[k];
       });
     }
@@ -1350,7 +1350,7 @@ body.editing .about__photo .frame{ position:relative; }
       state.savedAt = new Date().toISOString();
       var slim = {
         theme: state.theme, accent: state.accent, scale: state.scale, savedAt: state.savedAt,
-        texts: state.texts, images: {}, offsets: state.offsets,
+        texts: state.texts, images: {}, offsets: state.offsets, imgBuild: state.imgBuild,
         extra: state.extra.map(function (it) {
           return { title: it.title, meta: it.meta, desc: it.desc, tags: it.tags, img: '' };
         })
@@ -1933,9 +1933,26 @@ body.editing .about__photo .frame{ position:relative; }
     if (mdrawer.classList.contains('is-on')) return setMenu(false);
   });
 
+  /* 换了基础截图就把 IMG_BUILD +1：本机残留的旧图覆盖会被清掉，回到仓库里的最新图 */
+  var IMG_BUILD = 3;
+  function migrateImgBuild() {
+    if (state.imgBuild === IMG_BUILD) return;
+    $$('[data-img]').forEach(function (img) {
+      var k = img.getAttribute('data-img');
+      if (imgCache[k]) { delete imgCache[k]; idbDel(k); }
+      var base = img.getAttribute('data-base');
+      if (base) img.src = base;
+    });
+    state.images = {};
+    state.imgBuild = IMG_BUILD;
+    saveNow();
+    toast('作品截图已更新到最新版本');
+  }
+
   /* ---------------- 初始化 ---------------- */
   window.addEventListener('beforeunload', saveNow);
   applyTheme();
+  $$('[data-img]').forEach(function (img) { img.setAttribute('data-base', img.getAttribute('src')); });
   restoreContent();
   renderExtra();
   syncPublishLink();
@@ -1948,6 +1965,7 @@ body.editing .about__photo .frame{ position:relative; }
     });
     var needRender = state.extra.some(function (_, i) { return !!imgCache['extra.' + i]; });
     if (needRender) renderExtra();
+    migrateImgBuild();
   });
 
   /* 仓库里如果提交过 content.json，就以云端为准（除非本机改得更晚） */
