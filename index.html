@@ -578,10 +578,11 @@ body.editing .edit-bar{ transform:translate(-50%,0); }
 body.editing [data-key]{ outline:1px dashed rgba(255,90,31,.55); outline-offset:4px; cursor:text; border-radius:2px; }
 body.editing [data-key]:focus{ outline:2px solid #ff5a1f; background:rgba(255,90,31,.07); }
 body.editing [data-img]{ cursor:pointer; }
+.row-btns{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.7rem 0 .2rem; }
 body.editing .work__media::before,
 body.editing .fcard__media::before,
 body.editing .about__photo .frame::before{
-  content:"点击替换"; position:absolute; inset:auto 0 0 0; z-index:4;
+  content:"点击替换"; position:absolute; inset:auto 0 0 0; z-index:4; pointer-events:none;
   padding:.35rem; text-align:center; font-size:.62rem; letter-spacing:.1em;
   background:rgba(255,90,31,.9); color:#160500; font-weight:600;
 }
@@ -1162,6 +1163,15 @@ body.editing .about__photo .frame{ position:relative; }
 
       <button class="big-btn" id="editToggle" type="button">开启编辑模式</button>
 
+      <div class="row-btns">
+        <button class="slim-btn" id="exportBtn" type="button">导出改动</button>
+        <button class="slim-btn" id="importBtn" type="button">导入改动</button>
+      </div>
+      <p class="hint">
+        · 改动自动存在这台电脑的浏览器里：文字存 localStorage，图片存 IndexedDB（不再受 5MB 限制）<br />
+        · 换电脑、换浏览器看不到本机改动，点「导出改动」把 json 发我，我提交进仓库，所有设备打开都生效
+      </p>
+
       <div class="field">
         <label>全站字号 <span id="scaleVal">100%</span></label>
         <input type="range" id="scaleRange" min="90" max="118" step="2" value="100" />
@@ -1266,6 +1276,57 @@ body.editing .about__photo .frame{ position:relative; }
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
+  /* 图片单独存 IndexedDB：localStorage 只有 5MB，base64 大图很容易写爆 */
+  var imgCache = {};
+  function idbOpen() {
+    return new Promise(function (res) {
+      try {
+        var req = indexedDB.open('syx-portfolio-img', 1);
+        req.onupgradeneeded = function () { req.result.createObjectStore('images'); };
+        req.onsuccess = function () { res(req.result); };
+        req.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function idbPut(key, value) {
+    imgCache[key] = value;
+    return idbOpen().then(function (db) {
+      return new Promise(function (res) {
+        if (!db) return res(false);
+        try {
+          var tx = db.transaction('images', 'readwrite');
+          tx.objectStore('images').put(value, key);
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { res(false); };
+        } catch (e) { res(false); }
+      });
+    });
+  }
+  function idbAll() {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res) {
+        if (!db) return res({});
+        try {
+          var out = {}, tx = db.transaction('images', 'readonly');
+          var cursor = tx.objectStore('images').openCursor();
+          cursor.onsuccess = function () {
+            var c = cursor.result;
+            if (c) { out[c.key] = c.value; c.continue(); } else { res(out); }
+          };
+          cursor.onerror = function () { res({}); };
+        } catch (e) { res({}); }
+      });
+    });
+  }
+  function idbDel(key) {
+    delete imgCache[key];
+    return idbOpen().then(function (db) {
+      if (!db) return;
+      var tx = db.transaction('images', 'readwrite');
+      tx.objectStore('images').delete(key);
+    });
+  }
+
   var state = { theme: 'red', accent: '', scale: 100, texts: {}, images: {}, extra: [] };
   try {
     var raw = localStorage.getItem(KEY);
@@ -1279,8 +1340,18 @@ body.editing .about__photo .frame{ position:relative; }
 
   var saveTimer = null;
   function saveNow() {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { toast('本地存储写满了，删掉几个上传的作品再试'); }
+    try {
+      /* 图片走 IndexedDB，这里只存文本与结构，避免 5MB 配额写爆 */
+      state.savedAt = new Date().toISOString();
+      var slim = {
+        theme: state.theme, accent: state.accent, scale: state.scale, savedAt: state.savedAt,
+        texts: state.texts, images: {},
+        extra: state.extra.map(function (it) {
+          return { title: it.title, meta: it.meta, desc: it.desc, tags: it.tags, img: '' };
+        })
+      };
+      localStorage.setItem(KEY, JSON.stringify(slim));
+    } catch (e) { toast('本地存储写满了，删掉几个上传的作品再试'); }
   }
   function saveSoon() {
     clearTimeout(saveTimer);
@@ -1515,16 +1586,24 @@ body.editing .about__photo .frame{ position:relative; }
   document.addEventListener('click', function (e) {
     if (!editing) return;
     var img = e.target.closest && e.target.closest('[data-img]');
+    if (!img) {
+      /* 点到「点击替换」条或卡片空白处时，回退到容器里的那张图 */
+      var box = e.target.closest && e.target.closest('.work__media, .fcard__media, .about__photo');
+      if (box) img = box.querySelector('img[data-img]');
+    }
     if (!img) return;
     e.preventDefault();
     e.stopPropagation();
     pickFile(function (files) {
       compress(files[0], 1400, 0.82).then(function (dataUrl) {
+        var key = img.getAttribute('data-img');
         img.src = dataUrl;
-        state.images[img.getAttribute('data-img')] = dataUrl;
-        saveNow();
-        toast('图片已替换');
-      });
+        state.images[key] = dataUrl;
+        idbPut(key, dataUrl).then(function () {
+          saveNow();
+          toast('已替换并保存在本机');
+        });
+      }).catch(function () { toast('这张图读不出来，换一张试试'); });
     });
   }, true);
 
@@ -1566,7 +1645,11 @@ body.editing .about__photo .frame{ position:relative; }
   function renderExtra() {
     $$('[data-custom]', worksGrid).forEach(function (n) { n.remove(); });
     state.extra.forEach(function (item, i) {
-      worksGrid.insertAdjacentHTML('beforeend', cardHTML(item, 6 + i));
+      var view = {
+        title: item.title, meta: item.meta, desc: item.desc, tags: item.tags,
+        img: imgCache['extra.' + i] || item.img || ''
+      };
+      worksGrid.insertAdjacentHTML('beforeend', cardHTML(view, 6 + i));
     });
     // 恢复后需要重新绑定文本 key 的编辑能力
     if (editing) setEditing(true);
@@ -1578,8 +1661,10 @@ body.editing .about__photo .frame{ position:relative; }
     var done = 0;
     list.forEach(function (file) {
       compress(file, 1200, 0.78).then(function (dataUrl) {
+        var idx = state.extra.length;
+        idbPut('extra.' + idx, dataUrl);
         state.extra.push({
-          img: dataUrl,
+          img: '',
           title: '未命名作品',
           meta: '新上传 · 待补充信息',
           desc: '在编辑模式下点这里，写上项目背景、你做的事和结果。',
@@ -1631,7 +1716,7 @@ body.editing .about__photo .frame{ position:relative; }
     (card.getAttribute('data-tags') || '').split(',').filter(Boolean).forEach(function (t) {
       var s = document.createElement('span'); s.textContent = t; tagBox.appendChild(s);
     });
-    var repoLink = #mRepo;
+    var repoLink = $('#mRepo');
     var repoUrl = card.getAttribute('data-repo');
     if (repoUrl) { repoLink.href = repoUrl; repoLink.hidden = false; }
     else { repoLink.removeAttribute('href'); repoLink.hidden = true; }
@@ -1680,6 +1765,65 @@ body.editing .about__photo .frame{ position:relative; }
   $('#copyLink').addEventListener('click', copyLink);
   $('#copyLink2').addEventListener('click', copyLink);
 
+  /* ---------------- 导出 / 导入 ---------------- */
+  function refreshImages() {
+    return idbAll().then(function (map) {
+      imgCache = map || {};
+      $$('[data-img]').forEach(function (img) {
+        var v = imgCache[img.getAttribute('data-img')];
+        if (v) img.src = v;
+      });
+      renderExtra();
+    });
+  }
+
+  var exportBtn = $('#exportBtn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', function () {
+      var payload = { savedAt: new Date().toISOString(), texts: state.texts, extra: state.extra, images: {} };
+      Object.keys(imgCache).forEach(function (k) { payload.images[k] = imgCache[k]; });
+      var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'portfolio-content.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+      toast('已导出，把这个 json 发我就能提交到仓库');
+    });
+  }
+
+  var importBtn = $('#importBtn');
+  if (importBtn) {
+    importBtn.addEventListener('click', function () {
+      var inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'application/json,.json';
+      inp.onchange = function () {
+        var file = (inp.files || [])[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(reader.result);
+            if (data.texts && typeof data.texts === 'object') state.texts = data.texts;
+            if (Array.isArray(data.extra)) state.extra = data.extra;
+            var jobs = Object.keys(data.images || {}).map(function (k) { return idbPut(k, data.images[k]); });
+            Promise.all(jobs).then(function () {
+              saveNow();
+              restoreContent();
+              refreshImages();
+              toast('已导入改动');
+            });
+          } catch (e) { toast('这不是导出的 json 文件'); }
+        };
+        reader.readAsText(file);
+      };
+      inp.click();
+    });
+  }
+
   /* ---------------- 重置 ---------------- */
   $('#resetBtn').addEventListener('click', function () {
     if (!window.confirm('清空本机所有改动，恢复到初始内容？')) return;
@@ -1719,6 +1863,49 @@ body.editing .about__photo .frame{ position:relative; }
   restoreContent();
   renderExtra();
   syncPublishLink();
+  /* IndexedDB 里的图是异步读的，读完再刷一遍 */
+  idbAll().then(function (map) {
+    imgCache = map || {};
+    $$('[data-img]').forEach(function (img) {
+      var v = imgCache[img.getAttribute('data-img')];
+      if (v) img.src = v;
+    });
+    var needRender = state.extra.some(function (_, i) { return !!imgCache['extra.' + i]; });
+    if (needRender) renderExtra();
+  });
+
+  /* 仓库里如果提交过 content.json，就以云端为准（除非本机改得更晚） */
+  function pickSrc(v) {
+    if (!v) return '';
+    return v.indexOf('data:') === 0 || v.indexOf('./') === 0 || v.indexOf('http') === 0 ? v : '';
+  }
+  fetch('content.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || typeof data !== 'object') return;
+      var localTime = state.savedAt || '';
+      var cloudTime = data.savedAt || '';
+      if (localTime && cloudTime && localTime > cloudTime) return;
+      if (data.texts && typeof data.texts === 'object') {
+        state.texts = data.texts;
+        $$('[data-key]').forEach(function (el) {
+          var v = state.texts[el.getAttribute('data-key')];
+          if (typeof v === 'string' && v.length) el.textContent = v;
+        });
+      }
+      var jobs = Object.keys(data.images || {}).map(function (k) {
+        var src = pickSrc(data.images[k]);
+        if (!src) return Promise.resolve();
+        return src.indexOf('data:') === 0 ? idbPut(k, src) : Promise.resolve((imgCache[k] = src));
+      });
+      Promise.all(jobs).then(function () {
+        $$('[data-img]').forEach(function (img) {
+          var v = imgCache[img.getAttribute('data-img')];
+          if (v) img.src = v;
+        });
+      });
+    })
+    .catch(function () { /* 没有 content.json 就走本机数据 */ });
   if (state.extra.length) toast('已恢复本机保存的 ' + state.extra.length + ' 个作品');
 })();
 </script>
