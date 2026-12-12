@@ -611,6 +611,9 @@ body.editing .about__photo .frame{ position:relative; }
 .modal__title{ margin-top:.3rem; font-size:clamp(1.2rem,2.4vw,1.7rem); font-weight:800; letter-spacing:-.01em; }
 .modal__meta{ margin-top:.3rem; font-size:.72rem; letter-spacing:.06em; color:rgba(255,255,255,.42); }
 .modal__desc{ margin-top:.9rem; font-size:.86rem; line-height:2; color:rgba(255,255,255,.72); }
+.modal__repo{ display:inline-flex; align-items:center; gap:.45rem; margin-top:1.15rem; padding:.6rem 1.15rem; border:1px solid rgba(255,255,255,.24); color:#fff; font-size:.74rem; font-weight:600; letter-spacing:.12em; transition:background .2s,border-color .2s,color .2s; }
+.modal__repo:hover{ background:#ff5a1f; border-color:#ff5a1f; color:#160500; }
+.modal__repo[hidden]{ display:none; }
 .modal__close{ position:absolute; top:.7rem; right:.7rem; z-index:3; width:34px; height:34px; display:grid; place-items:center; background:rgba(6,5,8,.6); border:1px solid rgba(255,255,255,.2); color:#fff; }
 .modal__close:hover{ background:#ff5a1f; border-color:#ff5a1f; color:#160500; }
 
@@ -797,7 +800,7 @@ body.editing .about__photo .frame{ position:relative; }
 
   <div class="works-grid" id="worksGrid">
 
-    <article class="work" data-reveal data-work="0" data-title="食卡日记 · 饮食健康智能体" data-meta="微信小程序 + 腾讯云 CloudBase · 已上线" data-desc="把「帮我记一下吃了什么」拆成识别、计算、建议、复盘四段，逐段判断该查表还是该调模型；高风险问法单独定义拦截规则，数值查询零偏差。改完用评测集回归，不靠感觉判断效果。" data-tags="智能体,RAG,小程序">
+    <article class="work" data-reveal data-work="0" data-title="食卡日记 · 饮食健康智能体" data-repo="https://github.com/mosthansomeboy/diet-notebook" data-meta="微信小程序 + 腾讯云 CloudBase · 已上线" data-desc="把「帮我记一下吃了什么」拆成识别、计算、建议、复盘四段，逐段判断该查表还是该调模型；高风险问法单独定义拦截规则，数值查询零偏差。改完用评测集回归，不靠感觉判断效果。" data-tags="智能体,RAG,小程序">
       <div class="work__media">
         <span class="work__badge"><i></i>已上线</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -812,7 +815,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="1" data-title="蜜芽宝盒 · 母婴电商智能客服" data-meta="Coze 工作流 + MySQL 数据建模" data-desc="27 个字段逐项写明类型、约束与索引；库存扣减、取消回滚、优惠券门槛的先后顺序先画清楚再写代码，账实问题在开发前暴露。客服侧用工作流拆意图、查订单、给出可执行的下一步。" data-tags="电商,数据建模,工作流">
+    <article class="work" data-reveal data-work="1" data-title="蜜芽宝盒 · 母婴电商智能客服" data-repo="https://github.com/mosthansomeboy/miyabao-box" data-meta="Coze 工作流 + MySQL 数据建模" data-desc="27 个字段逐项写明类型、约束与索引；库存扣减、取消回滚、优惠券门槛的先后顺序先画清楚再写代码，账实问题在开发前暴露。客服侧用工作流拆意图、查订单、给出可执行的下一步。" data-tags="电商,数据建模,工作流">
       <div class="work__media">
         <span class="work__badge"><i></i>个人项目</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -827,7 +830,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="2" data-title="视界影院 · 小程序视频应用" data-meta="微信小程序 · 原生组件与自定义播放器" data-desc="首页、播放、搜索、片库、我的五个页面走通一条完整链路；播放进度与搜索历史落在本地缓存；一套配色和圆角规范从首页复用到列表，改一处不会散。" data-tags="小程序,WXML,交互">
+    <article class="work" data-reveal data-work="2" data-title="视界影院 · 小程序视频应用" data-repo="https://github.com/mosthansomeboy/cinema-miniprogram" data-meta="微信小程序 · 原生组件与自定义播放器" data-desc="首页、播放、搜索、片库、我的五个页面走通一条完整链路；播放进度与搜索历史落在本地缓存；一套配色和圆角规范从首页复用到列表，改一处不会散。" data-tags="小程序,WXML,交互">
       <div class="work__media is-shot">
         <span class="work__badge"><i></i>课程项目</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -842,7 +845,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="3" data-title="桌面天气 · 天气小程序" data-meta="微信小程序 + 天气 API · 昼夜双主题" data-desc="24 小时与 7 天预报同屏，昼夜两套配色按时间自动切换；城市定位与手动搜索并存，天气图标按状态码映射，雪、霾、雷暴各有自己的图形。" data-tags="小程序,API,动效">
+    <article class="work" data-reveal data-work="3" data-title="桌面天气 · 天气小程序" data-repo="https://github.com/mosthansomeboy/weather-miniprogram" data-meta="微信小程序 + 天气 API · 昼夜双主题" data-desc="24 小时与 7 天预报同屏，昼夜两套配色按时间自动切换；城市定位与手动搜索并存，天气图标按状态码映射，雪、霾、雷暴各有自己的图形。" data-tags="小程序,API,动效">
       <div class="work__media is-shot">
         <span class="work__badge"><i></i>课程项目</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -857,7 +860,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="4" data-title="MiniC 编译器 · 编译前端" data-meta="Python 纯标准库 · 无第三方依赖" data-desc="DFA 词法分析、递归下降语法分析、AST 构建、符号表与作用域检查，一条链路走通；出错位置能定位到行列，四类语法错误各有明确报错。" data-tags="编译原理,AST,Python">
+    <article class="work" data-reveal data-work="4" data-title="MiniC 编译器 · 编译前端" data-repo="https://github.com/mosthansomeboy/minic-compiler" data-meta="Python 纯标准库 · 无第三方依赖" data-desc="DFA 词法分析、递归下降语法分析、AST 构建、符号表与作用域检查，一条链路走通；出错位置能定位到行列，四类语法错误各有明确报错。" data-tags="编译原理,AST,Python">
       <div class="work__media">
         <span class="work__badge"><i></i>课程实验</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -872,7 +875,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="5" data-title="CB 分组水印 · 鲁棒性实验" data-meta="Python + pandas / matplotlib · 数据安全" data-desc="三类攻击（子集删除、属性重排、插入稀释）逐档加码测水印检出率，阈值 T=0.75：属性重排几乎不掉，插入稀释是唯一跌破阈值的攻击。结论写进报告，而不是只画一张好看的曲线。" data-tags="数据安全,水印,实验">
+    <article class="work" data-reveal data-work="5" data-title="CB 分组水印 · 鲁棒性实验" data-repo="https://github.com/mosthansomeboy/db-watermark" data-meta="Python + pandas / matplotlib · 数据安全" data-desc="三类攻击（子集删除、属性重排、插入稀释）逐档加码测水印检出率，阈值 T=0.75：属性重排几乎不掉，插入稀释是唯一跌破阈值的攻击。结论写进报告，而不是只画一张好看的曲线。" data-tags="数据安全,水印,实验">
       <div class="work__media">
         <span class="work__badge"><i></i>课程实验</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -887,7 +890,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="6" data-title="Transformer 机器翻译 · 三组对照实验" data-meta="PyTorch · 课程框架复现 + 消融对照" data-desc="在课程给的实验框架上跑通 Transformer 中英翻译，再拿三组配置做对照：基线、去掉位置编码、把 d_model 缩到 128。同一套预处理与解码配置下只动一个变量，比验证集 BLEU 与收敛速度——30 epoch 时位置编码仍值约 2 个 BLEU，而参数量减半的模型曲线整体低约 8 个点，收敛明显更慢。结论写进报告，不只看终值。" data-tags="NLP,Transformer,消融实验">
+    <article class="work" data-reveal data-work="6" data-title="Transformer 机器翻译 · 三组对照实验" data-repo="https://github.com/mosthansomeboy/nlp-labs" data-meta="PyTorch · 课程框架复现 + 消融对照" data-desc="在课程给的实验框架上跑通 Transformer 中英翻译，再拿三组配置做对照：基线、去掉位置编码、把 d_model 缩到 128。同一套预处理与解码配置下只动一个变量，比验证集 BLEU 与收敛速度——30 epoch 时位置编码仍值约 2 个 BLEU，而参数量减半的模型曲线整体低约 8 个点，收敛明显更慢。结论写进报告，不只看终值。" data-tags="NLP,Transformer,消融实验">
       <div class="work__media">
         <span class="work__badge"><i></i>课程实验</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -902,7 +905,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="7" data-title="数据脱敏 · 隐私与效用权衡实验" data-meta="Python + pandas · k-匿名 / l-多样性 / t-接近性" data-desc="在公开数据集上做泛化匿名：先搜 k 的可行区间，把信息损失与重标识风险画成一条权衡曲线；再叠 l-多样性与 t-接近性约束；最后用同质组攻击、背景知识攻击量化残余风险。k 从 2 提到 10，同质组攻击成功率 9.4% 降到 2.1%，代价是信息损失 4.1% 升到 8.0%——这组数就是选参数时的依据。" data-tags="数据安全,隐私保护,k-匿名">
+    <article class="work" data-reveal data-work="7" data-title="数据脱敏 · 隐私与效用权衡实验" data-repo="https://github.com/mosthansomeboy/privacy-anonymization" data-meta="Python + pandas · k-匿名 / l-多样性 / t-接近性" data-desc="在公开数据集上做泛化匿名：先搜 k 的可行区间，把信息损失与重标识风险画成一条权衡曲线；再叠 l-多样性与 t-接近性约束；最后用同质组攻击、背景知识攻击量化残余风险。k 从 2 提到 10，同质组攻击成功率 9.4% 降到 2.1%，代价是信息损失 4.1% 升到 8.0%——这组数就是选参数时的依据。" data-tags="数据安全,隐私保护,k-匿名">
       <div class="work__media">
         <span class="work__badge"><i></i>课程实验</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -917,7 +920,7 @@ body.editing .about__photo .frame{ position:relative; }
       </div>
     </article>
 
-    <article class="work" data-reveal data-work="8" data-title="Pikachu 靶场 · 45 项 Web 漏洞实践" data-meta="Pikachu + PHPStudy + Yakit · 本地离线环境" data-desc="16 组漏洞、45 项实验：爆破、XSS 10 项、SQL 注入 10 项、CSRF、RCE、文件包含、上传下载、越权、反序列化、XXE、SSRF。每项按「发现入口 → 确认参数 → 控制变量 → 验证影响 → 提出修复」五步走，用 Yakit 抓包固定其余变量再对比验证；修复建议落到参数化查询、输出编码、白名单与路径规范化。报告 216 张截图、8 份日志。" data-tags="Web安全,靶场,渗透测试">
+    <article class="work" data-reveal data-work="8" data-title="Pikachu 靶场 · 45 项 Web 漏洞实践" data-repo="https://github.com/mosthansomeboy/pikachu-web-lab" data-meta="Pikachu + PHPStudy + Yakit · 本地离线环境" data-desc="16 组漏洞、45 项实验：爆破、XSS 10 项、SQL 注入 10 项、CSRF、RCE、文件包含、上传下载、越权、反序列化、XXE、SSRF。每项按「发现入口 → 确认参数 → 控制变量 → 验证影响 → 提出修复」五步走，用 Yakit 抓包固定其余变量再对比验证；修复建议落到参数化查询、输出编码、白名单与路径规范化。报告 216 张截图、8 份日志。" data-tags="Web安全,靶场,渗透测试">
       <div class="work__media is-shot">
         <span class="work__badge"><i></i>实践项目</span>
         <span class="work__arrow" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
@@ -1245,6 +1248,9 @@ body.editing .about__photo .frame{ position:relative; }
       <p class="modal__meta" id="mMeta"></p>
       <p class="modal__desc" id="mDesc"></p>
       <div class="tags" id="mTags"></div>
+      <a class="modal__repo" id="mRepo" href="#" target="_blank" rel="noopener" hidden>查看源码
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+      </a>
     </div>
   </div>
 </div>
@@ -1625,6 +1631,10 @@ body.editing .about__photo .frame{ position:relative; }
     (card.getAttribute('data-tags') || '').split(',').filter(Boolean).forEach(function (t) {
       var s = document.createElement('span'); s.textContent = t; tagBox.appendChild(s);
     });
+    var repoLink = #mRepo;
+    var repoUrl = card.getAttribute('data-repo');
+    if (repoUrl) { repoLink.href = repoUrl; repoLink.hidden = false; }
+    else { repoLink.removeAttribute('href'); repoLink.hidden = true; }
     modal.classList.add('is-on');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
